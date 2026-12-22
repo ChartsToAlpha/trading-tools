@@ -1,0 +1,4 @@
+fill_id,symbol,side,expected_price,actual_price,contracts
+fictional-A,MNQ,buy,20000,20000.5,2
+fictional-B,NQ,sell,20000,19999.75,1
+fictional-C,MNQ,sell,20000,20000.25,1
