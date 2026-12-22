@@ -83,6 +83,8 @@ For more free plain-language resources, visit [Charts to Alpha](https://chartsto
 
 Educational use only; no personalized investment advice or performance guarantees.
 
-License: No redistribution license has yet been granted.
+## License
+
+The Fill Comparison utility and accompanying files in this repository are available under the [MIT License](LICENSE). This license does not apply to separate Charts to Alpha products, website content, or proprietary research not included in this repository.
 
 **Charts to Alpha** — Built by a trader. For everyday traders.
