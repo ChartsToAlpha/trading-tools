@@ -44,6 +44,26 @@ class ComparisonTests(unittest.TestCase):
             with self.subTest(price=price), self.assertRaises(ValueError):
                 self.one(actual_price=price)
 
+    def test_safe_fill_id_is_preserved(self):
+        result = self.one(fill_id="  ref_01:MNQ/2026-12.22  ")
+        self.assertEqual(result["fill_id"], "ref_01:MNQ/2026-12.22")
+
+    def test_unsafe_fill_ids_are_rejected(self):
+        for key in ("=1+1", "+1", "-1", "@SUM", "＝1+1", "\t=1+1",
+                    "a,b", "a\nb", 'a"b', "a" * 129):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "fill_id"):
+                self.one(fill_id=key)
+
+    def test_cli_fictional_output(self):
+        result = subprocess.run([sys.executable, str(HERE / "fill_compare.py"),
+                                 str(HERE / "synthetic_fills.csv")],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "fill_id,symbol,side,adverse_ticks,adverse_dollars\n"
+                         "fictional-A,MNQ,buy,2,2.00\n"
+                         "fictional-B,NQ,sell,1,5.00\n"
+                         "fictional-C,MNQ,sell,-1,-0.50\n")
+
     def test_duplicate_ids(self):
         with self.assertRaisesRegex(ValueError, "Duplicate fill_id"):
             compare([BASE, dict(BASE)])

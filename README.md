@@ -36,16 +36,18 @@ The CSV requires the following columns:
 
 | Column | Meaning |
 |---|---|
-| `fill_id` | Unique, nonempty ID for a pair you have already matched |
+| `fill_id` | Unique, safe text ID for a pair you have already matched |
 | `symbol` | MNQ or NQ |
 | `side` | buy or sell |
 | `expected_price` | Reference fill price |
 | `actual_price` | Matched comparison fill price |
 | `contracts` | Same whole-contract quantity on both sides, 1–10,000 |
 
+Fill IDs must contain 1–128 ASCII letters, digits, underscores, dots, colons, slashes or hyphens after trimming surrounding whitespace. Start each ID with a letter, digit or underscore. Formula-like or otherwise unsafe identifiers are rejected; if your broker IDs do not fit this format, assign your own unique, safe IDs to already-matched pairs and keep the mapping locally.
+
 Prices must be positive whole multiples of a quarter point and at most 1,000,000. Provide a CSV saved locally; other named columns are ignored. Do not upload real brokerage logs to GitHub. If an order is missing or the matched quantities differ, investigate separately rather than forcing it into the comparison.
 
-Save output to a **different** filename if desired. If you open the output in a spreadsheet, import fill IDs as plain text, not as formulas:
+Save output to a **different** filename if desired. If you open the output in a spreadsheet, import fill IDs as plain text to preserve identifiers such as leading zeros. This tool validates accepted IDs but does not sanitize arbitrary brokerage logs or guarantee safety in every spreadsheet application:
 
 ```bash
 python fill_compare.py synthetic_fills.csv > comparison.csv

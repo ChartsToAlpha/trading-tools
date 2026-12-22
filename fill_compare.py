@@ -4,6 +4,7 @@ Educational arithmetic only: no signals, broker connection, market data, or orde
 """
 import argparse
 import csv
+import re
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 FIELDS = ("fill_id", "symbol", "side", "expected_price", "actual_price", "contracts")
 OUTPUT_FIELDS = ("fill_id", "symbol", "side", "adverse_ticks", "adverse_dollars")
 TICK = Decimal("0.25")
+FILL_ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:/-]{0,127}")
 DOLLARS_PER_POINT = {"MNQ": Decimal("2"), "NQ": Decimal("20")}
 
 
@@ -37,6 +39,12 @@ def compare(rows):
             ):
                 raise ValueError("Missing required values or extra unlabelled columns.")
             key = row["fill_id"].strip()
+            # Restrict exported identifiers to plain, spreadsheet-safe characters.
+            # Never silently rewrite an ID to make unsafe input acceptable.
+            if not FILL_ID.fullmatch(key):
+                raise ValueError("fill_id must be 1–128 safe ASCII characters (letters, "
+                                 "digits, underscore, dot, colon, slash, or hyphen), "
+                                 "starting with a letter, digit, or underscore.")
             side = row["side"].strip().lower()
             symbol = row["symbol"].strip().upper()
             if key in seen:
